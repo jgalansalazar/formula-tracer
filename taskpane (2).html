@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formula Tracer</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    :root{--bd:#102941;--bm:#1a5276;--bl:#0000FF;--yel:#FFFF99;--gs:#D9D9D9;--gb:#C0C0C0;--grn:#1a7f5a;--org:#d35400;--red:#c0392b;--hbg:#fff3cd;--hbr:#ffc107;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',sans-serif;font-size:12px;background:#f4f6f8;color:#1a1a1a;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+    .hdr{background:var(--bd);color:white;padding:9px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;box-shadow:0 2px 4px rgba(0,0,0,.3);}
+    .hdr-t{font-size:13px;font-weight:700;} .hdr-s{font-size:10px;opacity:.7;margin-top:1px;}
+    .cbar{background:var(--gs);border-bottom:1px solid var(--gb);padding:5px 10px;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+    .clbl{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.4px;}
+    .cref{background:var(--yel);color:var(--bl);font-weight:700;font-size:12px;padding:1px 8px;border:1px solid var(--gb);border-radius:3px;min-width:55px;text-align:center;}
+    .sbadge{background:var(--bd);color:white;font-size:9px;padding:1px 7px;border-radius:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .sbadge.hid{background:var(--hbr);color:#7a4800;}
+    .btnref{margin-left:auto;background:var(--bd);color:white;border:none;border-radius:3px;padding:3px 8px;font-size:10px;cursor:pointer;}
+    .btnref:hover{background:#1c3f61;}
+    .fsec{padding:7px 10px;background:white;border-bottom:1px solid var(--gb);flex-shrink:0;}
+    .stitle{background:var(--bd);color:white;font-size:10px;font-weight:700;padding:2px 7px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;border-radius:2px;display:inline-block;}
+    .fbox{background:var(--yel);border:1px solid var(--gb);border-radius:3px;padding:5px 8px;font-family:Consolas,monospace;font-size:11px;color:var(--bl);min-height:32px;word-break:break-all;white-space:pre-wrap;max-height:70px;overflow-y:auto;}
+    .fbox.empty{color:#aaa;font-style:italic;font-family:'Segoe UI',sans-serif;}
+    .acts{display:flex;gap:5px;padding:7px 10px;background:white;border-bottom:1px solid var(--gb);flex-shrink:0;}
+    .btn{flex:1;padding:6px 4px;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .15s;}
+    .bprec{background:var(--bm);color:white;} .bprec:hover{background:#1f618d;} .bprec.active{background:#2e86c1;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);}
+    .bdep{background:var(--grn);color:white;} .bdep:hover{background:#219a6a;} .bdep.active{background:#27ae60;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);}
+    .bclr{background:#e8e8e8;color:#555;flex:0 0 auto;padding:6px 10px;} .bclr:hover{background:#d0d0d0;}
+    .dbar{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#f8f9fa;border-bottom:1px solid var(--gb);flex-shrink:0;}
+    .dlbl{font-size:10px;color:#666;}
+    .dbtn{width:20px;height:20px;border-radius:3px;border:1px solid var(--gb);background:white;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--bd);}
+    .dbtn:hover{background:var(--gs);}
+    .dval{background:var(--yel);border:1px solid var(--gb);border-radius:3px;padding:1px 8px;font-size:11px;font-weight:700;color:var(--bl);min-width:24px;text-align:center;}
+    .dhint{font-size:9px;color:#999;margin-left:auto;}
+    .rpanel{flex:1;overflow-y:auto;padding:8px 10px;}
+    .tree{display:flex;flex-direction:column;gap:2px;}
+    .tnode{position:relative;}
+    .tnode[data-d="1"]{margin-left:0;}
+    .tnode[data-d="2"]{margin-left:14px;border-left:2px solid #d6eaf8;padding-left:5px;}
+    .tnode[data-d="3"]{margin-left:28px;border-left:2px solid #aed6f1;padding-left:5px;}
+    .tnode[data-d="4"]{margin-left:42px;border-left:2px solid #85c1e9;padding-left:5px;}
+    .titem{background:white;border:1px solid var(--gb);border-radius:4px;overflow:hidden;}
+    .titem:hover{box-shadow:0 1px 4px rgba(0,0,0,.1);}
+    .titem.hidit{border-color:var(--hbr);background:var(--hbg);}
+    .thdr{display:flex;align-items:stretch;cursor:pointer;min-height:36px;}
+    .tico{width:26px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+    .tico.prec{background:#d6eaf8;color:#1a5276;} .tico.dep{background:#d5f5e3;color:#1a5276;}
+    .tico.xsh{background:#e8daef;color:#6c3483;} .tico.hidc{background:var(--hbg);color:var(--org);}
+    .tico.rng{background:#fdebd0;color:#784212;}
+    .tmain{flex:1;padding:4px 7px;display:flex;flex-direction:column;gap:1px;min-width:0;}
+    .tref{font-weight:700;font-size:11px;color:var(--bd);display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+    .stag{font-size:9px;font-weight:600;padding:0 5px;border-radius:3px;background:#e8daef;color:#6c3483;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis;}
+    .stag.hid{background:var(--hbg);color:var(--org);border:1px solid var(--hbr);}
+    .hbdg{font-size:9px;background:var(--hbr);color:#7a4800;padding:0 4px;border-radius:3px;font-weight:600;}
+    .tform{font-family:Consolas,monospace;font-size:10px;color:var(--bl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tval{font-size:10px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tacts{display:flex;align-items:center;padding:0 5px;gap:2px;flex-shrink:0;}
+    .nbtn{background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:3px;font-size:12px;color:#777;}
+    .nbtn:hover{background:var(--gs);color:var(--bd);}
+    .ubtn{color:var(--org);} .ubtn:hover{background:var(--hbg);}
+    .chev{color:#ccc;font-size:12px;transition:transform .2s;display:inline-block;}
+    .chev.open{transform:rotate(90deg);color:#888;}
+    .tdet{display:none;padding:6px 8px 8px 26px;border-top:1px solid var(--gb);background:#fafafa;}
+    .tdet.open{display:block;}
+    .ffull{font-family:Consolas,monospace;font-size:11px;color:var(--bl);background:var(--yel);border:1px solid var(--gb);border-radius:3px;padding:4px 6px;margin-bottom:5px;word-break:break-all;white-space:pre-wrap;}
+    .srtit{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+    .srefs{display:flex;flex-direction:column;gap:2px;margin-bottom:4px;}
+    .srit{display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:3px;background:white;border:1px solid #eee;font-size:10px;cursor:pointer;}
+    .srit:hover{background:#f0f7ff;border-color:#b0c8e8;}
+    .srit.hsr{background:var(--hbg);border-color:var(--hbr);}
+    .sra{font-weight:700;color:var(--bd);min-width:50px;}
+    .srsh{font-size:9px;color:#6c3483;background:#e8daef;padding:0 4px;border-radius:3px;}
+    .srv{color:#555;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .sri{color:#aaa;font-size:11px;}
+    .sempty,.sload,.serr{text-align:center;padding:28px 16px;color:#999;}
+    .sempty .ico{font-size:28px;margin-bottom:8px;}
+    .sempty p{font-size:11px;line-height:1.6;}
+    .serr{color:var(--red);font-size:11px;}
+    .spin{width:20px;height:20px;border:2px solid var(--gb);border-top-color:var(--bd);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px;}
+    @keyframes sp{to{transform:rotate(360deg);}}
+    .rhdr{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+    .rcnt{background:var(--bd);color:white;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;}
+    .rcnt.g{background:var(--grn);}
+    .foot{padding:4px 10px;background:var(--gs);border-top:1px solid var(--gb);font-size:9px;color:#888;text-align:center;flex-shrink:0;}
+    ::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#f1f1f1;} ::-webkit-scrollbar-thumb{background:#c0c0c0;border-radius:3px;}
+
+    /* ── KEYBOARD FOCUS ── */
+    .titem.kb-focus{border-color:var(--bm)!important;box-shadow:0 0 0 2px #aed6f1!important;outline:none;}
+    .titem.kb-focus .thdr{background:#f0f7ff;}
+
+    /* ── KEYBOARD HINT BAR ── */
+    .kbhint{display:flex;gap:6px;align-items:center;padding:4px 10px;background:#1a1a2e;flex-shrink:0;flex-wrap:wrap;}
+    .kbkey{background:#2e4057;color:#cdd;font-family:Consolas,monospace;font-size:9px;
+           padding:1px 5px;border-radius:3px;border:1px solid #445;white-space:nowrap;}
+    .kbsep{color:#444;font-size:10px;}
+    .kbdesc{color:#888;font-size:9px;}
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-t">&#x2B21; Formula Tracer</div>
+    <div class="hdr-s">Precedentes &middot; Dependientes &middot; Cross-Sheet &middot; Hojas Ocultas</div>
+  </div>
+</div>
+
+<div class="cbar">
+  <span class="clbl">Celda</span>
+  <span class="cref" id="cellRef">&#8212;</span>
+  <span class="sbadge" id="sheetBadge">&#8212;</span>
+  <button class="btnref" onclick="refreshCell()">&#8635; Actualizar</button>
+</div>
+
+<div class="fsec">
+  <div class="stitle">F&oacute;rmula</div>
+  <div class="fbox empty" id="formulaBox">Selecciona una celda con f&oacute;rmula</div>
+</div>
+
+<div class="acts">
+  <button class="btn bprec" id="btnPrec" onclick="tracePrec()">&#9664; Precedentes</button>
+  <button class="btn bdep"  id="btnDep"  onclick="traceDep()">Dependientes &#9654;</button>
+  <button class="btn bclr"  onclick="clearAll()">&#10005;</button>
+</div>
+
+<div class="dbar">
+  <span class="dlbl">Niveles &aacute;rbol:</span>
+  <button class="dbtn" onclick="chgD(-1)">&#8722;</button>
+  <span class="dval" id="depthVal">2</span>
+  <button class="dbtn" onclick="chgD(1)">+</button>
+  <span class="dhint">m&aacute;x 4 &middot; hojas ocultas incluidas</span>
+</div>
+
+<div class="kbhint" id="kbhint" style="display:none">
+  <span class="kbkey">&#9650;&#9660;</span><span class="kbdesc">Navegar</span>
+  <span class="kbsep">|</span>
+  <span class="kbkey">&#9654; / Enter</span><span class="kbdesc">Expandir / Ir a celda</span>
+  <span class="kbsep">|</span>
+  <span class="kbkey">&#9664;</span><span class="kbdesc">Colapsar / Subir</span>
+  <span class="kbsep">|</span>
+  <span class="kbkey">Esc</span><span class="kbdesc">Salir</span>
+</div>
+
+<div class="rpanel" id="rpanel">
+  <div class="sempty">
+    <div class="ico">&#128269;</div>
+    <p>Selecciona una celda y presiona<br>
+       <strong>Precedentes</strong> o <strong>Dependientes</strong><br>
+       para auditar sus v&iacute;nculos.</p>
+  </div>
+</div>
+
+<div class="foot">Formula Tracer v2.0 &mdash; Sitka Advisors</div>
+
+<script>
+var curCell="",curFormula="",curMode=null,maxD=2,nc=0;
+
+Office.onReady(function(){
+  try{
+    Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged,function(){
+      refreshCell().then(function(){
+        if(curMode==="prec") tracePrec();
+        else if(curMode==="dep") traceDep();
+      });
+    });
+  }catch(e){}
+  refreshCell();
+});
+
+function chgD(d){maxD=Math.max(1,Math.min(4,maxD+d));document.getElementById("depthVal").textContent=maxD;}
+
+function refreshCell(){
+  return Excel.run(function(ctx){
+    var ws=ctx.workbook.worksheets.getActiveWorksheet();
+    var rng=ctx.workbook.getSelectedRange();
+    ws.load(["name","visibility"]);
+    rng.load(["address","formulas","values","cellCount"]);
+    return ctx.sync().then(function(){
+      var sn=ws.name;
+      var isH=ws.visibility!=="Visible";
+      var b=document.getElementById("sheetBadge");
+      b.textContent=sn; b.className="sbadge"+(isH?" hid":"");
+      if(rng.cellCount===1){
+        var addr=rng.address.split("!").pop();
+        curCell=sn+"!"+addr;
+        document.getElementById("cellRef").textContent=addr;
+        var f=rng.formulas[0][0], v=rng.values[0][0];
+        var fb=document.getElementById("formulaBox");
+        if(typeof f==="string"&&f.startsWith("=")){
+          curFormula=f;fb.textContent=f;fb.classList.remove("empty");
+        }else{
+          curFormula="";
+          fb.textContent=(v!==""&&v!==null)?"Valor: "+fv(v):"Sin formula - constante";
+          fb.classList.add("empty");
+        }
+      }
+    });
+  }).catch(function(){});
+}
+
+function parseRefs(formula,defSheet){
+  var seen={},out=[],m;
+  var pat=/(?:(?:'([^']+)'|([A-Za-z0-9_À-ÿ][A-Za-z0-9_À-ÿ\s]*))!)?(\$?[A-Z]{1,3}\$?\d{1,7}(?::\$?[A-Z]{1,3}\$?\d{1,7})?)/gi;
+  while((m=pat.exec(formula))!==null){
+    var sheet=(m[1]||m[2]||defSheet||"").trim();
+    var ar=m[3];
+    if(!/[A-Z]\d/i.test(ar))continue;
+    var key=(sheet+"!"+ar).toUpperCase();
+    if(!seen[key]){seen[key]=1;out.push({sheet:sheet,addr:ar.replace(/\$/g,""),isRange:ar.indexOf(":")>=0});}
+  }
+  return out;
+}
+
+function getInfo(ctx,sn,addr){
+  try{
+    var ws=ctx.workbook.worksheets.getItem(sn);
+    ws.load("visibility");
+    return ctx.sync().then(function(){
+      var isH=ws.visibility!=="Visible";
+      var r=ws.getRange(addr);
+      r.load(["formulas","values","cellCount"]);
+      return ctx.sync().then(function(){
+        var f=r.formulas[0]&&r.formulas[0][0]?r.formulas[0][0]:"";
+        var v=r.values[0]&&r.values[0][0]!==undefined?r.values[0][0]:"";
+        var hf=typeof f==="string"&&f.startsWith("=");
+        return {ok:true,isH:isH,formula:hf?f:"",value:v,count:r.cellCount};
+      });
+    });
+  }catch(e){return Promise.resolve({ok:false,isH:false,formula:"",value:"?",count:1});}
+}
+
+function aSheet(){return curCell&&curCell.indexOf("!")>=0?curCell.split("!")[0]:"";}
+
+function buildNode(ctx,sheet,addr,depth,maxDep){
+  var id="n"+(++nc);
+  return getInfo(ctx,sheet,addr).then(function(info){
+    var isXS=sheet.toLowerCase()!==aSheet().toLowerCase();
+    var children=[];
+    var p=Promise.resolve();
+    if(depth<maxDep&&info.formula){
+      var subs=parseRefs(info.formula,sheet);
+      subs.slice(0,12).forEach(function(s){
+        p=p.then(function(){
+          return buildNode(ctx,s.sheet||sheet,s.addr,depth+1,maxDep).then(function(ch){
+            children.push({ref:s,node:ch});
+          });
+        });
+      });
+    }
+    return p.then(function(){return {id:id,sheet:sheet,addr:addr,info:info,depth:depth,isXS:isXS,children:children};});
+  });
+}
+
+function renderNode(node,mode){
+  var id=node.id,sheet=node.sheet,addr=node.addr,info=node.info,depth=node.depth,isXS=node.isXS,children=node.children;
+  var it=info.count>1?"rng":isXS?"xsh":info.isH?"hidc":mode==="prec"?"prec":"dep";
+  var ic=info.count>1?"&#8862;":info.isH?"&#128065;":isXS?"&#10562;":info.formula?"&#402;":"&#9642;";
+  var stag=isXS?'<span class="stag'+(info.isH?" hid":"")+'">'+eh(sheet)+"</span>":"";
+  var hb=info.isH?'<span class="hbdg">OCULTA</span>':"";
+  var vd=info.count>1?"Rango ("+info.count+" celdas)":fv(info.value);
+  var fs=info.formula?eh(info.formula.length>46?info.formula.slice(0,44)+"…":info.formula):"";
+  var hasD=!!(info.formula||children.length);
+  var navB=info.isH
+    ?'<button class="nbtn ubtn" title="Mostrar hoja y navegar" onclick="event.stopPropagation();unhideNav(''+ea(sheet)+'',''+ea(addr)+'')">&#128065;&rarr;</button>'
+    :'<button class="nbtn" title="Ir a celda" onclick="event.stopPropagation();navTo(''+ea(sheet)+'',''+ea(addr)+'')">&#8853;</button>';
+  var chev=hasD?'<span class="chev" id="chev_'+id+'">&rsaquo;</span>':"";
+  var srH="";
+  if(children.length){
+    srH='<div class="srtit">Referencias en f&oacute;rmula</div><div class="srefs">';
+    children.forEach(function(c){
+      var s2=c.ref.sheet||sheet;
+      var isX2=s2.toLowerCase()!==aSheet().toLowerCase();
+      var fn=c.node.info.isH?"unhideNav('"+ea(s2)+"','"+ea(c.ref.addr)+"')":"navTo('"+ea(s2)+"','"+ea(c.ref.addr)+"')";
+      var st2=isX2?'<span class="srsh">'+eh(s2)+"</span>":"";
+      srH+='<div class="srit'+(c.node.info.isH?" hsr":"")+"" onclick=""+fn+'">'
+        +'<span class="sra">'+eh(c.ref.addr)+"</span>"
+        +st2
+        +'<span class="srv">'+fv(c.node.info.value)+"</span>"
+        +'<span class="sri">'+(c.node.info.formula?"&#402;":"&#9642;")+" &rarr;</span></div>";
+    });
+    srH+="</div>";
+  }
+  var det=hasD?'<div class="tdet" id="det_'+id+'">'+(info.formula?'<div class="ffull">'+eh(info.formula)+"</div>":"")+srH+"</div>":"";
+  var html='<div class="tnode" data-d="'+depth+'">'
+    +'<div class="titem'+(info.isH?" hidit":"")+'" id="item_'+id+'">'
+    +'<div class="thdr" onclick="toggleN(''+id+'')"><div class="tico '+it+'">'+ic+"</div>"
+    +'<div class="tmain"><div class="tref">'+eh(addr)+" "+stag+" "+hb+"</div>"
+    +(fs?'<div class="tform">'+fs+"</div>":"")
+    +'<div class="tval">'+vd+"</div></div>"
+    +'<div class="tacts">'+navB+chev+"</div></div>"+det+"</div>";
+  if(children.length){
+    html+='<div id="kids_'+id+'" style="display:none">';
+    children.forEach(function(c){html+=renderNode(c.node,mode);});
+    html+="</div>";
+  }
+  html+="</div>";
+  return html;
+}
+
+function toggleN(id){
+  var det=document.getElementById("det_"+id);
+  var chev=document.getElementById("chev_"+id);
+  var kids=document.getElementById("kids_"+id);
+  if(det)det.classList.toggle("open");
+  if(kids)kids.style.display=kids.style.display==="none"?"block":"none";
+  if(chev)chev.classList.toggle("open");
+}
+
+function navTo(sheet,addr){
+  Excel.run(function(ctx){
+    var ws=ctx.workbook.worksheets.getItem(sheet);
+    ws.activate();ws.getRange(addr).select();
+    return ctx.sync();
+  }).catch(function(e){alert("No se pudo navegar: "+e.message);});
+}
+
+function unhideNav(sheet,addr){
+  Excel.run(function(ctx){
+    var ws=ctx.workbook.worksheets.getItem(sheet);
+    ws.load("visibility");
+    return ctx.sync().then(function(){
+      if(ws.visibility!=="Visible")ws.visibility=Excel.SheetVisibility.visible;
+      ws.activate();ws.getRange(addr).select();
+      return ctx.sync();
+    });
+  }).catch(function(e){alert("Error al mostrar hoja: "+e.message);}).then(function(){refreshCell();});
+}
+
+function tracePrec(){
+  curMode="prec";
+  document.getElementById("btnPrec").classList.add("active");
+  document.getElementById("btnDep").classList.remove("active");
+  if(!curFormula){showEmpty("prec");return;}
+  showLoad();nc=0;
+  Excel.run(function(ctx){
+    var asn=aSheet();
+    var refs=parseRefs(curFormula,asn);
+    if(!refs.length){showEmpty("prec");return Promise.resolve();}
+    var p=Promise.resolve(),nodes=[];
+    refs.forEach(function(ref){
+      p=p.then(function(){
+        return buildNode(ctx,ref.sheet||asn,ref.addr,1,maxD).then(function(node){nodes.push(node);});
+      });
+    });
+    return p.then(function(){
+      var html=mkHdr("prec",nodes.length)+'<div class="tree">';
+      nodes.forEach(function(n){html+=renderNode(n,"prec");});
+      html+="</div></div>";
+      document.getElementById("rpanel").innerHTML=html;
+      kbActivate();
+    });
+  }).catch(function(e){showErr(e.message);});
+}
+
+function traceDep(){
+  curMode="dep";
+  document.getElementById("btnDep").classList.add("active");
+  document.getElementById("btnPrec").classList.remove("active");
+  if(!curCell){showEmpty("dep");return;}
+  showLoad();nc=0;
+  var asn=aSheet();
+  var ca=curCell.indexOf("!")>=0?curCell.split("!")[1]:curCell;
+  var norm=function(a){return a.replace(/\$/g,"").toUpperCase();};
+  var aN=norm(ca);
+  Excel.run(function(ctx){
+    var wl=ctx.workbook.worksheets;
+    wl.load("items/name,items/visibility");
+    return ctx.sync().then(function(){
+      var hits=[],p=Promise.resolve();
+      wl.items.forEach(function(ws){
+        p=p.then(function(){
+          var used;
+          try{used=ws.getUsedRange();}catch(e){return;}
+          used.load(["formulas","rowCount","columnCount","address"]);
+          return ctx.sync().then(function(){
+            var isH=ws.visibility!=="Visible";
+            var sc=used.address.split("!").pop().split(":")[0];
+            var sCol=c2n(sc.match(/[A-Z]+/)[0]);
+            var sRow=parseInt(sc.match(/\d+/)[0]);
+            for(var r=0;r<used.rowCount;r++){
+              for(var c=0;c<used.columnCount;c++){
+                var f=used.formulas[r][c];
+                if(typeof f!=="string"||!f.startsWith("="))continue;
+                var refs=parseRefs(f,ws.name);
+                var hit=refs.some(function(ref){
+                  return (ref.sheet||ws.name).toLowerCase()===asn.toLowerCase()&&norm(ref.addr)===aN;
+                });
+                if(!hit)continue;
+                var addr=n2c(sCol+c)+(sRow+r);
+                hits.push({sheet:ws.name,addr:addr,formula:f,isH:isH});
+              }
+            }
+          }).catch(function(){});
+        });
+      });
+      return p.then(function(){
+        if(!hits.length){showEmpty("dep");return;}
+        var p2=Promise.resolve(),nodes=[];
+        hits.forEach(function(h){
+          p2=p2.then(function(){
+            return buildNode(ctx,h.sheet,h.addr,1,maxD).then(function(node){nodes.push(node);});
+          });
+        });
+        return p2.then(function(){
+          var html=mkHdr("dep",nodes.length)+'<div class="tree">';
+          nodes.forEach(function(n){html+=renderNode(n,"dep");});
+          html+="</div></div>";
+          document.getElementById("rpanel").innerHTML=html;
+          kbActivate();
+        });
+      });
+    });
+  }).catch(function(e){showErr(e.message);});
+}
+
+function mkHdr(mode,cnt){
+  var isPre=mode==="prec";
+  return '<div style="margin-bottom:6px"><div class="rhdr"><span class="stitle" style="margin:0">'
+    +(isPre?"&#9664; Precedentes":"Dependientes &#9654;")+'</span>'
+    +'<span class="rcnt'+(isPre?"":" g")+'">'+cnt+"</span></div>";
+}
+function showEmpty(mode){
+  var isPre=mode==="prec";
+  document.getElementById("rpanel").innerHTML='<div class="sempty"><div class="ico">'+(isPre?"&#128279;":"&#128228;")+'</div>'
+    +'<p>No se encontraron '+(isPre?"precedentes":"dependientes")+' para esta celda.</p></div>';
+}
+function showLoad(){
+  document.getElementById("rpanel").innerHTML='<div class="sload"><div class="spin"></div>'
+    +'<div style="font-size:11px;color:#666">Analizando v&iacute;nculos en todas las hojas...</div></div>';
+}
+function showErr(msg){document.getElementById("rpanel").innerHTML='<div class="serr">&#9888;&#65039; '+eh(msg)+"</div>";}
+function clearAll(){
+  curMode=null;
+  document.getElementById("btnPrec").classList.remove("active");
+  document.getElementById("btnDep").classList.remove("active");
+  document.getElementById("rpanel").innerHTML='<div class="sempty"><div class="ico">&#128269;</div>'
+    +'<p>Selecciona una celda y presiona<br><strong>Precedentes</strong> o <strong>Dependientes</strong><br>para auditar sus v&iacute;nculos.</p></div>';
+}
+function fv(v){
+  if(v===null||v===undefined||v==="")return "—";
+  if(typeof v==="number"){if(v<0)return "("+Math.abs(v).toLocaleString("es-CL",{maximumFractionDigits:2})+")";return v.toLocaleString("es-CL",{maximumFractionDigits:2});}
+  if(typeof v==="boolean")return v?"VERDADERO":"FALSO";
+  if(typeof v==="string"&&v.length>40)return v.slice(0,38)+"…";
+  return String(v);
+}
+function eh(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function ea(s){return String(s).replace(/'/g,"\'").replace(/"/g,"&quot;");}
+function c2n(l){var n=0;for(var i=0;i<l.length;i++)n=n*26+l.toUpperCase().charCodeAt(i)-64;return n;}
+function n2c(n){var s="";while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
+
+/* ═══════════════════════════════════════════════════════════
+   KEYBOARD NAVIGATION
+   ▲/▼  — move focus between visible nodes
+   ▶/Enter — expand node OR navigate to cell (if already expanded / leaf)
+   ◀    — collapse node OR move focus to parent
+   Esc  — exit keyboard mode, return focus to Excel
+═══════════════════════════════════════════════════════════ */
+var kbIdx = -1;  // index into kbNodes[]
+var kbNodes = []; // flat ordered list of visible .titem elements
+
+/* Rebuild flat list of all currently visible tree items */
+function kbRefresh(){
+  kbNodes = Array.from(document.querySelectorAll(".titem"));
+}
+
+/* Move focus to a specific index */
+function kbFocus(idx){
+  kbRefresh();
+  if(!kbNodes.length) return;
+  idx = Math.max(0, Math.min(kbNodes.length-1, idx));
+  kbNodes.forEach(function(el){ el.classList.remove("kb-focus"); });
+  kbNodes[idx].classList.add("kb-focus");
+  kbNodes[idx].scrollIntoView({block:"nearest",behavior:"smooth"});
+  kbIdx = idx;
+  document.getElementById("kbhint").style.display = "flex";
+}
+
+/* Get the node-id from a .titem element */
+function kbGetId(el){
+  var id = el.id; // "item_nX"
+  return id ? id.replace("item_","") : null;
+}
+
+/* Check if a node is expanded */
+function kbIsExpanded(el){
+  var id = kbGetId(el);
+  if(!id) return false;
+  var det  = document.getElementById("det_"+id);
+  var kids = document.getElementById("kids_"+id);
+  return (det&&det.classList.contains("open")) || (kids&&kids.style.display!=="none");
+}
+
+/* Get data attributes from item header */
+function kbGetNavData(el){
+  var thdr = el.querySelector(".thdr");
+  if(!thdr) return null;
+  // parse onclick of nav button
+  var nbtn = el.querySelector(".nbtn");
+  if(!nbtn) return null;
+  var oc = nbtn.getAttribute("onclick")||"";
+  // matches navTo('Sheet','A1') or unhideNav('Sheet','A1')
+  var m = oc.match(/(?:navTo|unhideNav)\('([^']+)','([^']+)'\)/);
+  if(!m) return null;
+  return {sheet:m[1], addr:m[2], isHidden: oc.indexOf("unhideNav")>=0};
+}
+
+/* Handle keyboard events */
+document.addEventListener("keydown", function(e){
+  // Only intercept when we have a focused node or results are showing
+  var hasResults = kbNodes.length > 0 || document.querySelector(".titem");
+  if(!hasResults) return;
+
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Enter"||e.key==="Escape"){
+    e.preventDefault();
+  } else { return; }
+
+  kbRefresh();
+  if(!kbNodes.length) return;
+
+  // If no item focused yet, focus first on any arrow/enter press
+  if(kbIdx < 0 || !kbNodes[kbIdx]){
+    kbFocus(0);
+    return;
+  }
+
+  var cur = kbNodes[kbIdx];
+
+  if(e.key==="ArrowDown"){
+    kbFocus(kbIdx+1);
+
+  } else if(e.key==="ArrowUp"){
+    kbFocus(kbIdx-1);
+
+  } else if(e.key==="ArrowRight"||e.key==="Enter"){
+    var id = kbGetId(cur);
+    if(kbIsExpanded(cur)){
+      // Already expanded → navigate to cell
+      var data = kbGetNavData(cur);
+      if(data){
+        if(data.isHidden) unhideNav(data.sheet, data.addr);
+        else navTo(data.sheet, data.addr);
+      }
+    } else {
+      // Expand
+      if(id) toggleN(id);
+      kbRefresh();
+      kbFocus(kbIdx); // stay on same item, now expanded
+    }
+
+  } else if(e.key==="ArrowLeft"){
+    var id2 = kbGetId(cur);
+    if(kbIsExpanded(cur)){
+      // Collapse current
+      if(id2) toggleN(id2);
+      kbRefresh();
+      kbFocus(kbIdx);
+    } else {
+      // Move to parent node (depth-1)
+      var curDepth = parseInt((cur.closest(".tnode")||{}).dataset&&cur.closest(".tnode").dataset.d)||1;
+      // Walk backwards to find parent
+      var found = -1;
+      for(var i=kbIdx-1;i>=0;i--){
+        var pd = parseInt((kbNodes[i].closest(".tnode")||{}).dataset&&kbNodes[i].closest(".tnode").dataset.d)||1;
+        if(pd < curDepth){ found=i; break; }
+      }
+      if(found>=0) kbFocus(found);
+      else kbFocus(kbIdx-1);
+    }
+
+  } else if(e.key==="Escape"){
+    kbNodes.forEach(function(el){ el.classList.remove("kb-focus"); });
+    kbIdx = -1;
+    document.getElementById("kbhint").style.display = "none";
+    // Return focus to Excel
+    try{ Office.context.document.getActiveViewAsync(function(){}); }catch(ex){}
+  }
+});
+
+/* Activate keyboard mode when results load */
+function kbActivate(){
+  setTimeout(function(){
+    kbRefresh();
+    if(kbNodes.length){ kbFocus(0); }
+  }, 150);
+}
+<\/script>
+</body>
+</html>

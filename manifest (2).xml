@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <Id>a3f1c2d4-7e89-4b01-a234-56789abcdef0</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Formula Tracer</ProviderName>
+  <DefaultLocale>es-CL</DefaultLocale>
+  <DisplayName DefaultValue="Formula Tracer"/>
+  <Description DefaultValue="Auditoria de precedentes y dependientes para modelos financieros"/>
+  <IconUrl DefaultValue="https://officeapps.live.com/favicon.ico"/>
+  <HighResolutionIconUrl DefaultValue="https://officeapps.live.com/favicon.ico"/>
+  <SupportUrl DefaultValue="https://microsoft.com"/>
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="C:\Users\nacho\OneDrive - Sitka Advisors\Escritorio\MI ARIXCEL\taskpane.html"/>
+  </DefaultSettings>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <FunctionFile resid="Taskpane.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="CommandsGroup">
+                <Label resid="CommandsGroup.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+                <Control xsi:type="Button" id="TaskpaneButton">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Supertip>
+                    <Title resid="TaskpaneButton.Label"/>
+                    <Description resid="TaskpaneButton.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ButtonId1</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://officeapps.live.com/favicon.ico"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://officeapps.live.com/favicon.ico"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://officeapps.live.com/favicon.ico"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="C:\Users\nacho\OneDrive - Sitka Advisors\Escritorio\MI ARIXCEL\taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="CommandsGroup.Label"   DefaultValue="Formula Tracer"/>
+        <bt:String id="TaskpaneButton.Label"  DefaultValue="Auditar Formulas"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Traza precedentes y dependientes de la celda activa"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+
+</OfficeApp>
